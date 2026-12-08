@@ -1,0 +1,15 @@
+[project]
+name = "hakka-asr"
+version = "0.1.0"
+description = "Local Meizhou Hakka ASR testing and fine-tuning workspace (Qwen3-ASR)"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "qwen-asr",
+    "torch",
+    "transformers",
+    "accelerate",
+    "modelscope",
+    "soundfile",
+    "librosa",
+    "peft>=0.22.0",
+]
