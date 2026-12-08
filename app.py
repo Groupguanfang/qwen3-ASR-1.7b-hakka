@@ -8,6 +8,7 @@ Usage:
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -167,6 +168,12 @@ def get_dataset_summary() -> str:
     return f"当前已保存 **{len(lines)}** 条标注数据。\n\n最近 5 条：\n" + ("\n".join(recent) if recent else "无")
 
 
+def _sanitize_filename(text: str) -> str:
+    s = re.sub(r'[\\/:*?"<>|\r\n\t]', "", text).strip()
+    s = re.sub(r"[，。！？、；：,.!?;:\s]+$", "", s)
+    return (s or "untitled")[:60]
+
+
 def save_to_dataset(audio_path: str, corrected_text: str):
     if not audio_path:
         return "没有可保存的音频。", get_dataset_summary()
@@ -175,9 +182,14 @@ def save_to_dataset(audio_path: str, corrected_text: str):
         return "请先填写/校对文本后再保存。", get_dataset_summary()
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]
     src = Path(audio_path)
-    dst = AUDIO_DIR / f"meizhou_{ts}{src.suffix or '.wav'}"
+    ext = src.suffix or ".wav"
+    base = _sanitize_filename(corrected_text)
+    dst = AUDIO_DIR / f"{base}{ext}"
+    idx = 2
+    while dst.exists():
+        dst = AUDIO_DIR / f"{base}-{idx}{ext}"
+        idx += 1
     shutil.copy2(src, dst)
 
     record = {
