@@ -459,4 +459,15 @@ with gr.Blocks(title="梅州客家话 ASR 本地工作台") as demo:
 
 
 if __name__ == "__main__":
-    demo.launch(server_name="127.0.0.1", server_port=7860)
+    cert_file = ROOT_DIR / "certs" / "cert.pem"
+    key_file = ROOT_DIR / "certs" / "key.pem"
+    if cert_file.exists() and key_file.exists():
+        demo.launch(
+            server_name="0.0.0.0",
+            server_port=7860,
+            ssl_certfile=str(cert_file),
+            ssl_keyfile=str(key_file),
+            ssl_verify=False,
+        )
+    else:
+        demo.launch(server_name="0.0.0.0", server_port=7860)
