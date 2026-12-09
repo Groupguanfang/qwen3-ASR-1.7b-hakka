@@ -136,10 +136,19 @@ def main():
         print(f"[Full] 全量模式：共加载 {len(records)} 条样本", flush=True)
         model_path = args.model.strip()
         if not os.path.isdir(model_path) and args.source == "modelscope":
-            from modelscope import snapshot_download
+            cached_candidates = [
+                Path.home() / ".cache/modelscope/hub/models" / model_path,
+                Path.home() / ".cache/modelscope/hub" / model_path,
+            ]
+            local_hit = next((p for p in cached_candidates if (p / "config.json").exists()), None)
+            if local_hit is not None:
+                print(f"[Cache] 使用本地已缓存的 ModelScope 模型: {local_hit}", flush=True)
+                model_path = str(local_hit)
+            else:
+                from modelscope import snapshot_download
 
-            print(f"[ModelScope] Resolving {model_path} ...", flush=True)
-            model_path = snapshot_download(model_path)
+                print(f"[ModelScope] Resolving {model_path} ...", flush=True)
+                model_path = snapshot_download(model_path)
 
     device = resolve_device(args.device)
     dtype = torch.float32 if device == "cpu" else torch.bfloat16
