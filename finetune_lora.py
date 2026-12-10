@@ -70,10 +70,9 @@ def build_training_sample(processor, audio_path: str, target_text: str, language
         {"role": "user", "content": [{"type": "audio", "audio": ""}]},
     ]
     prefix = processor.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
-    if language:
-        prefix = prefix + f"language {language}<asr_text>"
+    lang_header = f"language {language}<asr_text>" if language else ""
     eos = processor.tokenizer.eos_token or ""
-    full_text = prefix + target_text + eos
+    full_text = prefix + lang_header + target_text + eos
 
     prefix_inputs = processor(text=[prefix], audio=[wav], return_tensors="pt", padding=True)
     full_inputs = processor(text=[full_text], audio=[wav], return_tensors="pt", padding=True)
@@ -93,8 +92,8 @@ def main():
     parser.add_argument("--output", type=str, default="outputs/meizhou-v1")
     parser.add_argument("--device", choices=["auto", "mps", "cuda", "cpu"], default="auto")
     parser.add_argument("--language", type=str, default="Hakka")
-    parser.add_argument("--epochs", type=int, default=5)
-    parser.add_argument("--lr", type=float, default=2e-4)
+    parser.add_argument("--epochs", type=int, default=3)
+    parser.add_argument("--lr", type=float, default=8e-5)
     parser.add_argument("--lora-r", type=int, default=16)
     parser.add_argument("--incremental", action="store_true", help="Resume from output dir & train new + replay old")
     parser.add_argument("--replay-ratio", type=float, default=0.3, help="Fraction of old samples to replay (default: 0.3)")

@@ -408,8 +408,8 @@ with gr.Blocks(title="梅州客家话 ASR 本地工作台") as demo:
             ft_out_name = gr.Textbox(label="输出目录名（位于 outputs/ 下）", value="meizhou-v1", scale=1)
 
         with gr.Row():
-            ft_epochs = gr.Number(label="训练轮数 (Epochs)", value=4, precision=0)
-            ft_lr = gr.Number(label="学习率 (LR，增量建议 1e-4)", value=1.5e-4)
+            ft_epochs = gr.Number(label="训练轮数 (Epochs)", value=3, precision=0)
+            ft_lr = gr.Number(label="学习率 (LR，推荐 8e-5)", value=8e-5)
             ft_device = gr.Dropdown(label="训练设备", choices=["auto", "mps", "cpu"], value="auto")
 
         with gr.Row():

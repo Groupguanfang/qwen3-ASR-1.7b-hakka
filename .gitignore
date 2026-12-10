@@ -2,12 +2,18 @@
 __pycache__/
 *.pyc
 .DS_Store
+.env
 
 # Large local audio datasets & trained model weights (host on Hugging Face / ModelScope instead)
 dataset/
 outputs/
 samples/
 certs/
+tools/
+voices/
+raw_videos/
+hakka_clips/
+manual_clips/
 *.wav
 *.mp3
 *.m4a
